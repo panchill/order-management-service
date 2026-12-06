@@ -1,10 +1,14 @@
 package com.panchill.orders.model;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,20 +21,45 @@ public class OrderTest {
         assertEquals(OrderStatus.NEW, order.getStatus());
     }
 
-    @Test
-    void shouldCalculateTotalPrice() {
-        Order order = new Order(UUID.randomUUID());
-        OrderItem item1 = new OrderItem(new Product("Cheeps", new BigDecimal("124.12")), 2);
-        OrderItem item2 = new OrderItem(new Product("Fruits", new BigDecimal("12.12")), 20);
-        order.addItem(item1);
-        order.addItem(item2);
-        assertEquals(new BigDecimal("490.64"), order.getTotalPrice());
+    static Stream<Arguments> totalPriceCases() {
+        return Stream.of(
+                Arguments.of(
+                        new BigDecimal("0"),
+                        List.of()
+                ),
+                Arguments.of(
+                        new BigDecimal("21"),
+                        List.of(new OrderItem(new Product("Cheeps", new BigDecimal("21")), 1))
+                ),
+                Arguments.of(
+                        new BigDecimal("22"),
+                        List.of(new OrderItem(new Product("Soap", new BigDecimal("11")), 2))
+                ),
+                Arguments.of(
+                        new BigDecimal("259"),
+                        List.of(new OrderItem(new Product("Chocolate", new BigDecimal("111")), 2),
+                                new OrderItem(new Product("Marmelade", new BigDecimal("11")), 3),
+                                new OrderItem(new Product("Candy", new BigDecimal("1")), 4))
+                ),
+                Arguments.of(
+                        new BigDecimal("222.222"),
+                        List.of(new OrderItem(new Product("Chocolate", new BigDecimal("111.111")), 2))
+                ),
+                Arguments.of(
+                        new BigDecimal("2000000"),
+                        List.of(new OrderItem(new Product("Chocolate", new BigDecimal("1")), 2000000))
+                )
+        );
     }
 
-    @Test
-    void shouldReturnZeroForEmptyOrder() {
+    @ParameterizedTest
+    @MethodSource("totalPriceCases")
+    void shouldCorrectlyCalculateTotalPrice(BigDecimal expected, List<OrderItem> items){
         Order order = new Order(UUID.randomUUID());
-        assertEquals(BigDecimal.ZERO, order.getTotalPrice());
+        for (OrderItem item : items) {
+            order.addItem(item);
+        }
+        assertEquals(expected, order.getTotalPrice());
     }
 
     @Test
