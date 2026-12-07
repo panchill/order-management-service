@@ -21,6 +21,77 @@ public class OrderTest {
         assertEquals(OrderStatus.NEW, order.getStatus());
     }
 
+    @Test
+    void shouldCancelNewOrder()
+    {
+        Order order = new Order(UUID.randomUUID());
+
+        order.cancel();
+
+        assertEquals(OrderStatus.CANCELLED, order.getStatus());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCancellingConfirmedOrder()
+    {
+        Order order = new Order(UUID.randomUUID());
+        order.addItem(new OrderItem(new Product("Cheeps", new BigDecimal("124.12")), 2));
+        order.confirm();
+
+        assertThrows(IllegalStateException.class, order::cancel);
+        assertEquals(OrderStatus.CONFIRMED, order.getStatus());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCancellingCancelledOrder()
+    {
+        Order order = new Order(UUID.randomUUID());
+        order.cancel();
+
+        assertThrows(IllegalStateException.class, order::cancel);
+        assertEquals(OrderStatus.CANCELLED, order.getStatus());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenConfirmingCancelledOrder()
+    {
+        Order order = new Order(UUID.randomUUID());
+        order.addItem(new OrderItem(new Product("Cheeps", new BigDecimal("124.12")), 2));
+        order.cancel();
+
+        assertThrows(IllegalStateException.class, order::confirm);
+        assertEquals(OrderStatus.CANCELLED, order.getStatus());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenAddingItemToCancelledOrder()
+    {
+        Order order = new Order(UUID.randomUUID());
+        OrderItem item1 = new OrderItem(new Product("Cheeps", new BigDecimal("124.12")), 2);
+        OrderItem item2 = new OrderItem(new Product("Snacks", new BigDecimal("14.12")), 2);
+        order.addItem(item1);
+        order.cancel();
+
+        assertThrows(IllegalStateException.class, () -> order.addItem(item2));
+        assertEquals(OrderStatus.CANCELLED, order.getStatus());
+        assertEquals(List.of(item1), order.getItems());
+        assertEquals(new BigDecimal("248.24"), order.getTotalPrice());
+    }
+
+    @Test
+    void shouldPreserveItemsAndTotalPriceWhenCancellingOrder()
+    {
+        Order order = new Order(UUID.randomUUID());
+        OrderItem item1 = new OrderItem(new Product("Cheeps", new BigDecimal("124.12")), 2);
+        order.addItem(item1);
+
+        order.cancel();
+
+        assertEquals(OrderStatus.CANCELLED, order.getStatus());
+        assertEquals(List.of(item1), order.getItems());
+        assertEquals(new BigDecimal("248.24"), order.getTotalPrice());
+    }
+
     static Stream<Arguments> totalPriceCases() {
         return Stream.of(
                 Arguments.of(

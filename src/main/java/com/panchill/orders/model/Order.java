@@ -56,4 +56,11 @@ public class Order {
         }
         status = OrderStatus.CONFIRMED;
     }
+
+    public void cancel() {
+        if (status != OrderStatus.NEW) {
+            throw new IllegalStateException("Заказ нельзя отменить в текущем статусе");
+        }
+        status = OrderStatus.CANCELLED;
+    }
 }
