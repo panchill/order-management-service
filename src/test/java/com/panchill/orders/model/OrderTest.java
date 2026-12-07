@@ -24,37 +24,43 @@ public class OrderTest {
     static Stream<Arguments> totalPriceCases() {
         return Stream.of(
                 Arguments.of(
+                        "Empty order",
                         new BigDecimal("0"),
                         List.of()
                 ),
                 Arguments.of(
+                        "Single item with one unit",
                         new BigDecimal("21"),
                         List.of(new OrderItem(new Product("Cheeps", new BigDecimal("21")), 1))
                 ),
                 Arguments.of(
+                        "Single item with multiple units",
                         new BigDecimal("22"),
                         List.of(new OrderItem(new Product("Soap", new BigDecimal("11")), 2))
                 ),
                 Arguments.of(
+                        "Multiple different items",
                         new BigDecimal("259"),
                         List.of(new OrderItem(new Product("Chocolate", new BigDecimal("111")), 2),
                                 new OrderItem(new Product("Marmelade", new BigDecimal("11")), 3),
                                 new OrderItem(new Product("Candy", new BigDecimal("1")), 4))
                 ),
                 Arguments.of(
+                        "Fractional price",
                         new BigDecimal("222.222"),
                         List.of(new OrderItem(new Product("Chocolate", new BigDecimal("111.111")), 2))
                 ),
                 Arguments.of(
+                        "Large quantity",
                         new BigDecimal("2000000"),
                         List.of(new OrderItem(new Product("Chocolate", new BigDecimal("1")), 2000000))
                 )
         );
     }
 
-    @ParameterizedTest
+    @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("totalPriceCases")
-    void shouldCorrectlyCalculateTotalPrice(BigDecimal expected, List<OrderItem> items){
+    void shouldCorrectlyCalculateTotalPrice(String caseName, BigDecimal expected, List<OrderItem> items){
         Order order = new Order(UUID.randomUUID());
         for (OrderItem item : items) {
             order.addItem(item);
