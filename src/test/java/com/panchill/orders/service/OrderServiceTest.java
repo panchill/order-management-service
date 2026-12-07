@@ -2,6 +2,7 @@ package com.panchill.orders.service;
 
 import com.panchill.orders.exception.OrderNotFoundException;
 import com.panchill.orders.model.Order;
+import com.panchill.orders.repository.InMemoryOrderRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -13,7 +14,7 @@ class OrderServiceTest {
 
     @Test
     void shouldThrowExceptionWhenOrderNotFound() {
-        OrderService service = new OrderService();
+        OrderService service = new OrderService(new InMemoryOrderRepository());
         UUID unknownId = UUID.randomUUID();
 
         OrderNotFoundException exception = assertThrows(OrderNotFoundException.class, () -> service.getById(unknownId));
@@ -22,7 +23,7 @@ class OrderServiceTest {
 
     @Test
     void shouldReturnOrderWhenOrderExists() {
-        OrderService service = new OrderService();
+        OrderService service = new OrderService(new InMemoryOrderRepository());
         Order order = new Order(UUID.randomUUID());
         service.addOrder(order);
 
@@ -31,7 +32,7 @@ class OrderServiceTest {
 
     @Test
     void shouldThrowExceptionWhenOrderIsNull() {
-        OrderService service = new OrderService();
+        OrderService service = new OrderService(new InMemoryOrderRepository());
         Order order = null;
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> service.addOrder(order));
 
