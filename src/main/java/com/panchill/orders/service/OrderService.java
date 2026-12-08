@@ -2,6 +2,7 @@ package com.panchill.orders.service;
 
 import com.panchill.orders.exception.OrderNotFoundException;
 import com.panchill.orders.model.Order;
+import com.panchill.orders.model.OrderStatus;
 import com.panchill.orders.repository.OrderRepository;
 
 import java.util.UUID;
@@ -23,6 +24,13 @@ public class OrderService {
         if (order == null){
             throw new IllegalArgumentException("Order не может быть null");
         }
+        repository.save(order);
+    }
+
+    public void cancelOrder(UUID id)
+    {
+        Order order = getById(id);
+        order.cancel();
         repository.save(order);
     }
 }
